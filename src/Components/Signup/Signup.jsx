@@ -4,11 +4,20 @@ import Logo from '../../olx-logo.png';
 import './Signup.css';
 
 export default function Signup() {
+  const [username, setUsername] = React.useState('');
+  const [email, setEmail] = React.useState('');
+  const [phone, setPhone] = React.useState('');
+  const [password, setPassword] = React.useState('');
+
+  const handelsubmit = (e) => {
+   e.preventDefaualt();
+   console.log(username, email, phone, password);
+  }       
   return (
     <div>
       <div className="signupParentDiv">
         <img width="200px" height="200px" src={Logo}></img>
-        <form>
+        <form onSubmit={handelsubmit}>
           <label htmlFor="fname">Username</label>
           <br />
           <input
