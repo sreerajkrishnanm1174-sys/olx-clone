@@ -1,18 +1,62 @@
-import React from 'react';
+import React, { useContext } from 'react';
 
 import Logo from '../../olx-logo.png';
 import './Signup.css';
+import { FirebaseContext } from '../../store/FirebaseContext';
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../../firebase/config";
+import { useNavigate } from "react-router-dom";
+
+
 
 export default function Signup() {
+  const navigate =useNavigate()
   const [username, setUsername] = React.useState('');
   const [email, setEmail] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const {app} =useContext(FirebaseContext)
 
-  const handelsubmit = (e) => {
-   e.preventDefaualt();
-   console.log(username, email, phone, password);
-  }       
+  const handelsubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+
+      );
+
+      const user = userCredential.user;
+
+       // ✅ SET DISPLAY NAME HERE
+      await updateProfile(user, {
+        displayName: username,
+      });
+
+      await setDoc(doc(db, "users", user.uid), {  
+        id: user.uid,
+        email: user.email,
+        username: username,
+        phone: phone,
+        createdAt: serverTimestamp()
+      });
+
+
+      console.log("User created and stored in Firestore");
+      navigate("/login");
+    } catch (error) {
+      if (error.code === "auth/email-already-in-use") {
+        alert("User already exists with this email");
+        navigate("/login");
+
+      } else {
+        alert(error.message);
+      }
+    }
+  };
   return (
     <div>
       <div className="signupParentDiv">
@@ -25,7 +69,8 @@ export default function Signup() {
             type="text"
             id="fname"
             name="name"
-            defaultValue="John"
+            value={username}
+            onChange={(e)=>setUsername(e.target.value)}
           />
           <br />
           <label htmlFor="fname">Email</label>
@@ -35,7 +80,8 @@ export default function Signup() {
             type="email"
             id="fname"
             name="email"
-            defaultValue="John"
+            value={email}
+            onChange={(e)=>setEmail(e.target.value)}
           />
           <br />
           <label htmlFor="lname">Phone</label>
@@ -45,7 +91,8 @@ export default function Signup() {
             type="number"
             id="lname"
             name="phone"
-            defaultValue="Doe"
+            value={phone}
+            onChange={(e)=>setPhone(e.target.value)}
           />
           <br />
           <label htmlFor="lname">Password</label>
@@ -55,7 +102,8 @@ export default function Signup() {
             type="password"
             id="lname"
             name="password"
-            defaultValue="Doe"
+            value={password}
+            onChange={(e)=>setPassword(e.target.value)}
           />
           <br />
           <br />
