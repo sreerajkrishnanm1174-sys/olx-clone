@@ -1,12 +1,30 @@
-import React from 'react';
+import React, { useContext } from "react";
 
-import './Header.css';
-import OlxLogo from '../../assets/OlxLogo';
-import Search from '../../assets/Search';
-import Arrow from '../../assets/Arrow';
-import SellButton from '../../assets/SellButton';
-import SellButtonPlus from '../../assets/SellButtonPlus';
+import "./Header.css";
+import OlxLogo from "../../assets/OlxLogo";
+import Search from "../../assets/Search";
+import Arrow from "../../assets/Arrow";
+import SellButton from "../../assets/SellButton";
+import SellButtonPlus from "../../assets/SellButtonPlus";
+import { UserContext } from "../../store/UserContext";
+import { useNavigate } from "react-router-dom";
+import { FirebaseContext } from "../../store/FirebaseContext";
+import { getAuth, signOut } from "firebase/auth";
 function Header() {
+  const navigate = useNavigate();
+  const { user } = useContext(UserContext);
+  const { app } = useContext(FirebaseContext);
+  const handleLogout = async () => {
+    const auth = getAuth(app);
+
+    try {
+      await signOut(auth);
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+  console.log(user);
   return (
     <div className="headerParentDiv">
       <div className="headerChildDiv">
@@ -33,12 +51,28 @@ function Header() {
           <span> ENGLISH </span>
           <Arrow></Arrow>
         </div>
-        <div className="loginPage">
-          <span>Login</span>
+        <div className="loginPage ">
+          <span>{user ? user.displayName:" "}</span>
+
+          {user ? (
+            <button
+              className="m-3 btn btn-danger"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          ) : (
+            <button
+              className="m-3 btn btn-primary"
+              onClick={() => navigate("/login")}
+            >
+              Login
+            </button>
+          )}
           <hr />
         </div>
 
-        <div className="sellMenu">
+        <div className="sellMenu" onClick={()=>{navigate("/sell")}}>
           <SellButton></SellButton>
           <div className="sellMenuContent">
             <SellButtonPlus></SellButtonPlus>
