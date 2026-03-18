@@ -18,7 +18,7 @@ export default function VerifyEmail() {
       if (user.emailVerified) {
         clearInterval(interval);
         alert("Email verified successfully!");
-        navigate("/verify-email");;
+        navigate("/login");
       }
     }, 3000);
 
