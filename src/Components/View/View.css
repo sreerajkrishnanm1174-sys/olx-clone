@@ -4,15 +4,15 @@
 }
 .viewParentDiv .imageShowDiv {
   padding: 16px;
-  width: 70vw;
+  width: 60vw;
 }
 .viewParentDiv .imageShowDiv img {
-  width: 65vw;
-  height: 85vh;
+  width: 55vw;
+  height: 55vh;
 }
 
 .viewParentDiv .rightSection {
-  padding: 16px;
+  padding: 0px;
   margin-top: 3em;
   width: 30vw;
 }

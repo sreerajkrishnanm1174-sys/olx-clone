@@ -24,7 +24,7 @@ function Header() {
       console.error("Logout error:", error);
     }
   };
-  console.log(user);
+  // console.log(user);
   return (
     <div className="headerParentDiv">
       <div className="headerChildDiv">

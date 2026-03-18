@@ -6,7 +6,7 @@ import { FirebaseContext } from '../../store/FirebaseContext';
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
-import { useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 function Login() {
   const [password, setpassword] = React.useState('');
@@ -82,7 +82,7 @@ function Login() {
           <br />
           <button>Login</button>
         </form>
-        <a>Signup</a>
+        <NavLink to ="/signup">SignUp</NavLink>
       </div>
     </div>
   );

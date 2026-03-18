@@ -3,10 +3,10 @@ import React, { useContext } from 'react';
 import Logo from '../../olx-logo.png';
 import './Signup.css';
 import { FirebaseContext } from '../../store/FirebaseContext';
-import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from "firebase/auth";
 import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../../firebase/config";
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 
 
 
@@ -31,6 +31,12 @@ export default function Signup() {
 
       const user = userCredential.user;
 
+      await sendEmailVerification(user);
+
+      alert("Verification email sent! Please check your inbox.");
+
+      navigate("/verify-email");
+
        // ✅ SET DISPLAY NAME HERE
       await updateProfile(user, {
         displayName: username,
@@ -46,7 +52,6 @@ export default function Signup() {
 
 
       console.log("User created and stored in Firestore");
-      navigate("/login");
     } catch (error) {
       if (error.code === "auth/email-already-in-use") {
         alert("User already exists with this email");
@@ -109,7 +114,8 @@ export default function Signup() {
           <br />
           <button>Signup</button>
         </form>
-        <a>Login</a>
+        <NavLink to ="/login">Login</NavLink>
+
       </div>
     </div>
   );
