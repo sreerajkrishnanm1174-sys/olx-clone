@@ -1,18 +1,87 @@
-import React from 'react';
+import React, { useContext } from "react";
 
-import Logo from '../../olx-logo.png';
-import './Signup.css';
+import Logo from "../../olx-logo.png";
+import "./Signup.css";
+import { FirebaseContext } from "../../store/FirebaseContext";
+import {
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  updateProfile,
+} from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../../firebase/config";
+import { NavLink, useNavigate } from "react-router-dom";
 
 export default function Signup() {
-  const [username, setUsername] = React.useState('');
-  const [email, setEmail] = React.useState('');
-  const [phone, setPhone] = React.useState('');
-  const [password, setPassword] = React.useState('');
+  const navigate = useNavigate();
+  const [username, setUsername] = React.useState("");
+  const [email, setEmail] = React.useState("");
+  const [phone, setPhone] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const { app } = useContext(FirebaseContext);
 
-  const handelsubmit = (e) => {
-   e.preventDefaualt();
-   console.log(username, email, phone, password);
-  }       
+  const handelsubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      const user = userCredential.user;
+
+      // ✅ Set display name
+      await updateProfile(user, {
+        displayName: username,
+      });
+
+      // ✅ Send verification
+      await sendEmailVerification(user);
+
+      alert("Verification email sent! Please check your inbox.");
+
+      navigate("/verify-email");
+    } catch (error) {
+      // 🔥 HANDLE EXISTING USER
+      if (error.code === "auth/email-already-in-use") {
+        try {
+          // 🔑 Try logging in
+          const loginCredential = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password,
+          );
+
+          const existingUser = loginCredential.user;
+
+          await existingUser.reload();
+
+          // ❌ If already verified → go login
+          if (existingUser.emailVerified) {
+            alert("Email already registered. Please login.");
+            navigate("/login");
+            return;
+          }
+
+          // 🔁 If NOT verified → resend email
+          await sendEmailVerification(existingUser);
+
+          alert("Email not verified. Verification email sent again.");
+
+          navigate("/verify-email");
+        } catch (loginError) {
+          // ⚠️ Password mismatch case
+          alert("Email already exists. Please login with correct password.");
+          navigate("/login");
+        }
+      } else {
+        alert(error.message);
+      }
+    }
+  };
   return (
     <div>
       <div className="signupParentDiv">
@@ -25,7 +94,8 @@ export default function Signup() {
             type="text"
             id="fname"
             name="name"
-            defaultValue="John"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
           />
           <br />
           <label htmlFor="fname">Email</label>
@@ -35,7 +105,8 @@ export default function Signup() {
             type="email"
             id="fname"
             name="email"
-            defaultValue="John"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
           <br />
           <label htmlFor="lname">Phone</label>
@@ -45,7 +116,8 @@ export default function Signup() {
             type="number"
             id="lname"
             name="phone"
-            defaultValue="Doe"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
           <br />
           <label htmlFor="lname">Password</label>
@@ -55,13 +127,14 @@ export default function Signup() {
             type="password"
             id="lname"
             name="password"
-            defaultValue="Doe"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
           <br />
           <br />
           <button>Signup</button>
         </form>
-        <a>Login</a>
+        <NavLink to="/login">Login</NavLink>
       </div>
     </div>
   );
